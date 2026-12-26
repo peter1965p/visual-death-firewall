@@ -27,6 +27,8 @@ QScrollArea { border: 0; } QToolTip { background: #252834; }
 #karte { background: #252834; border: 1px solid #323746; border-radius: 14px; } #titel { font-size: 15px; font-weight: 700; }
 #gross { font-size: 22px; font-weight: 700; } #leise { color: #8b90a0; }
 #pille { background: #30343f; color: #a5aab8; border-radius: 9px; padding: 3px 10px; font-size: 12px; }
+#zustand_an, #zustand_aus, #zustand_probe { border-radius: 9px; padding: 4px 12px; font-size: 12px; font-weight: 700; color: #0b0d12; }
+#zustand_an { background: #2ecc71; } #zustand_aus { background: #e5484d; color: #ffffff; } #zustand_probe { background: #e8d44d; }
 #blau, #orange { background: #1d2029; border: 1px solid #323746; border-radius: 10px; }
 #blau { border-left: 3px solid #5aa0e6; } #orange { border-left: 3px solid #ff9a2e; }
 QPushButton { border: 1px solid #5aa0e6; color: #5aa0e6; border-radius: 8px; padding: 5px 12px; background: transparent; }
@@ -310,8 +312,9 @@ class Fenster(QMainWindow):
 
     def kopf(self, v, titel):
         leeren(v)
-        zustand = {"an": "SCHARF", "aus": "AUS", "probe": "PROBE"}[self.lage()]
-        v.addLayout(reihe(label(titel, "gross"), label("SYSTEM STATE: " + zustand, "pille"), None))
+        lage = self.lage()
+        zustand = {"an": "SCHARF", "aus": "AUS", "probe": "PROBE"}[lage]
+        v.addLayout(reihe(label(titel, "gross"), label("SYSTEM STATE: " + zustand, "zustand_" + lage), None))
 
     def zeichnen(self):
         i = self.seiten.currentIndex()
