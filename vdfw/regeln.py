@@ -71,7 +71,7 @@ def nft(k: dict) -> str:
          "    icmp type echo-request limit rate over 10/second drop",
          "    icmpv6 type echo-request limit rate over 10/second drop",
          "    meta l4proto { icmp, ipv6-icmp } accept"]
-    e += [f'    iifname "{n}" accept' for n in ("virbr*", "docker0", "br-*", "tailscale0")]      # eigene virtuelle Netze
+    e += [f'    iifname "{n}" accept' for n in ("virbr*", "docker0", "br-*")]      # eigene virtuelle Netze auf diesem Rechner; Tailscale zählt wie das Heimnetz
     if k["abwehr"]:
         e += ["    ip saddr @angreifer4 drop", "    ip6 saddr @angreifer6 drop"]
     e += ["    udp sport 67 udp dport 68 accept",

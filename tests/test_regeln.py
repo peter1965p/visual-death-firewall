@@ -10,6 +10,11 @@ class Regeln(unittest.TestCase):
         self.assertIn("hook output priority -5; policy accept", t)
         self.assertLess(t.index("established,related"), t.index("@angreifer4 drop"))
 
+    def test_tailscale_ist_kein_freibrief(self):
+        t = regeln.nft(regeln.standard())
+        self.assertNotIn('iifname "tailscale0"', t)
+        self.assertIn("100.64.0.0/10", t)      # Dienste bleiben über Tailscale erreichbar, nach denselben Regeln
+
     def test_nur_eigene_tabelle(self):
         self.assertNotIn("flush ruleset", regeln.nft(regeln.standard()))
 

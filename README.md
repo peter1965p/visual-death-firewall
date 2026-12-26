@@ -3,6 +3,7 @@
 Firewall für Linux auf nftables-Basis: **eingehend alles zu, ausgehend frei.** Surfen, Streamen und Musik bleiben unberührt.
 
 - Profile Heimnetz, Arbeitsplatz, Server; eigene Regeln; nur Heimnetz oder von überall
+- Tailscale zählt wie das Heimnetz (gleiche Regeln, gleiche Abwehr), kein pauschales Vertrauen
 - **Abwehr:** Port-Scan und SSH-Passwort-Raten sperren den Absender für eine Stunde aus, Ping wird gedrosselt
 - **Sehen:** welches Programm mit wem redet; Ziele (IP) ausgehend sperren
 - **Sicherung:** ohne „Behalten“ gilt nach 60 Sekunden wieder der alte Stand
