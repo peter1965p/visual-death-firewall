@@ -1,0 +1,13 @@
+[Unit]
+Description=Visual Death Firewall
+Wants=network-pre.target
+Before=network-pre.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/nft -f /etc/vd-firewall/regeln.nft
+ExecStop=-/usr/bin/nft delete table inet vdfw
+
+[Install]
+WantedBy=multi-user.target
