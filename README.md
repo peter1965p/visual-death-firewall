@@ -6,6 +6,7 @@ Firewall für Linux auf nftables-Basis: **eingehend alles zu, ausgehend frei.** 
 - Tailscale zählt wie das Heimnetz (gleiche Regeln, gleiche Abwehr), kein pauschales Vertrauen
 - **Abwehr:** Port-Scan und SSH-Passwort-Raten sperren den Absender für eine Stunde aus, Ping wird gedrosselt
 - **Sehen:** welches Programm mit wem redet; Ziele (IP) ausgehend sperren
+- Läuft mit Schild in der Systemleiste (grüner Punkt scharf, roter aus), startet bei der Anmeldung mit
 - **Sicherung:** ohne „Behalten“ gilt nach 60 Sekunden wieder der alte Stand
 - Phishing-Schutz läuft über den DNS (z. B. AdGuard mit Phishing-Listen); das Programm zeigt, ob er filtert
 

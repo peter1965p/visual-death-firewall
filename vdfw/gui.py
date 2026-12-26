@@ -1,15 +1,19 @@
 """Oberfläche der VD Firewall. Sie ändert selbst nichts am System: jede Änderung geht über den Helfer (pkexec)."""
 import json
+import os
 import socket
 import subprocess
+import sys
 import threading
+import time
 from pathlib import Path
 
 from PyQt6.QtCore import QThread, QTimer, Qt, pyqtSignal
-from PyQt6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QFrame, QHBoxLayout, QInputDialog,
+from PyQt6.QtGui import QIcon
+from PyQt6.QtWidgets import (QSystemTrayIcon, QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QFrame, QHBoxLayout, QInputDialog,
                              QLabel, QLineEdit, QMainWindow, QMessageBox, QPushButton, QScrollArea, QStackedWidget, QVBoxLayout, QWidget)
 
-from . import VERSION, netz, regeln, update_ui
+from . import VERSION, ablage, netz, regeln, update_ui
 
 HELFER = "/usr/local/lib/vd-firewall/helfer.py"
 KONFIG = Path("/etc/vd-firewall/config.json")
@@ -220,6 +224,8 @@ class Fenster(QMainWindow):
             elif danach:
                 danach(aus)
             self.zeichnen()
+            if getattr(self, "ablage", None) and self.ablage.tray:
+                self.ablage.anzeigen()
 
         self.arbeit = Helfer(args, self)
         self.arbeit.fertig.connect(fertig)
@@ -417,15 +423,24 @@ class Fenster(QMainWindow):
 
 
 def main():
-    app = QApplication([])
+    app = QApplication(sys.argv)
     app.setApplicationName("Visual Death Firewall")
     app.setDesktopFileName("visual-death-firewall")
+    app.setWindowIcon(QIcon(str(ablage.ICON)))
+    still = "--tray" in sys.argv      # Autostart: nur das Schild in der Leiste
+    if ablage.schon_offen(zeigen=not still):
+        return
+    for _ in range(40 if still else 0):      # beim Anmelden ist die Systemleiste oft noch nicht da
+        if QSystemTrayIcon.isSystemTrayAvailable():
+            break
+        time.sleep(0.5)
     f = Fenster()
-    f.show()
+    f.ablage = ablage.Ablage(f)
+    if not (still and f.ablage.tray):
+        f.show()
     if not Path(__file__).resolve().parent.parent.joinpath(".git").exists():
         QTimer.singleShot(3000, lambda: update_ui.suchen(f))
     app.exec()
     if f.neustart:
-        import os
-        import sys
-        os.execv(sys.executable, [sys.executable, "-m", "vdfw"])
+        f.ablage.server.close()
+        os.execv(sys.executable, [sys.executable, "-m", "vdfw", *sys.argv[1:]])
